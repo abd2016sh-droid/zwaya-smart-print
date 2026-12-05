@@ -34,6 +34,14 @@ with sync_playwright() as p:
     data=Path(dl.value.path()).read_bytes()
     assert data.startswith(b'%PDF-') and re.search(rb'/Count 21\b',data)
     assert len(re.findall(rb'/MediaBox \[0 0 595\.276 841\.890\]',data))==21
+    # Verify print handoff clears customer image references without saving to storage.
+    page.evaluate("""()=>{window.open=()=>({closed:false,document:{body:{}},location:{},close(){this.closed=true}})}""")
+    page.locator('#print').click()
+    page.wait_for_function("!busy && items.length===0 && selected===null && src===null")
+    assert page.locator('#items .item').count()==0
+    assert page.locator('#original').evaluate('(c)=>c.width===320 && c.height===240')
+    assert page.locator('#files').evaluate('(e)=>e.files.length===0')
+    assert page.evaluate("!Object.keys(localStorage).some(k=>k!=='zwaya-print-crop-v1')")
     context.set_offline(True)
     page.reload()
     page.wait_for_selector('#applyCrop')
