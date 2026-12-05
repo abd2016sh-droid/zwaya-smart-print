@@ -1,4 +1,4 @@
-# Zwaya Customer Services — v0.4.0 (draft)
+# Zwaya — v0.4.0 (draft)
 
 Existing Zwaya Smart Print Studio PWA, same repository and URL. Image processing and printing remain local. New local QR generation uses vendored qrcode-generator js1.4.4 (MIT). No QR data is sent to a third-party QR service.
 

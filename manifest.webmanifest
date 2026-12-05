@@ -1,6 +1,6 @@
 {
-  "name": "Zwaya Customer Services",
-  "short_name": "Zwaya Services",
+  "name": "Zwaya",
+  "short_name": "Zwaya",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
