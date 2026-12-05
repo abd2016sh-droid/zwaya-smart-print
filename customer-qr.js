@@ -11,7 +11,7 @@ function controls(){
  for(const id of ['qrClear','qrFiles','qrCustomer','qrParent','qrShare','qrClient','qrLink','qrGenerate','qrSave','qrPrint']) el(id).disabled=uploading||connecting||(['qrSave','qrPrint'].includes(id)&&!ready);
  if(typeof refresh==='function')refresh();
 }
-window.ZwayaCustomerQR={hasPending:()=>uploading||connecting||!!files().length||ready};
+window.ZwayaCustomerQR={hasPending:()=>uploading||connecting||!!files().length||ready||!!el('qrResults').childElementCount};
 function resetQR(){
  ready=false;rendered='';const c=el('qrCanvas');c.width=c.height=1;el('qrOutput').hidden=true;
 }
@@ -30,7 +30,7 @@ function generate(value){
 el('qrGenerate').onclick=()=>{try{generate(el('qrLink').value);status('تم إنشاء QR داخل المتصفح.')}catch(e){resetQR();controls();status(e.message)}};
 el('qrLink').oninput=()=>{resetQR();controls()};
 el('qrSave').onclick=()=>{if(!ready||uploading)return;const a=document.createElement('a');a.href=el('qrCanvas').toDataURL('image/png');a.download='Zwaya_QR.png';a.click()};
-el('qrPrint').onclick=()=>{if(!ready||uploading)return;const w=window.open('','_blank');if(!w){status('اسمح بالنوافذ المنبثقة للطباعة.');return}const d=w.document;d.title='Zwaya QR';const img=d.createElement('img');img.style.width='50mm';img.onload=()=>{w.focus();w.print()};img.src=el('qrCanvas').toDataURL('image/png');d.body.append(img);clear()};
+el('qrPrint').onclick=()=>{if(!ready||uploading)return;const w=window.open('','_blank');if(!w){status('اسمح بالنوافذ المنبثقة للطباعة.');return}const d=w.document;d.title='Zwaya QR';const img=d.createElement('img');img.style.width='50mm';img.onload=()=>{w.focus();w.addEventListener('afterprint',()=>w.close(),{once:true});w.print()};img.onerror=()=>{w.close();status('تعذر تجهيز الرمز للطباعة. أعد المحاولة.')};d.body.append(img);img.src=el('qrCanvas').toDataURL('image/png');clear()};
 el('qrClear').onclick=clear;
 el('qrFiles').onchange=controls;
 function loadGIS(){
@@ -48,9 +48,9 @@ el('qrConnect').onclick=async()=>{
  connecting=true;controls();
  const finish=()=>{connecting=false;controls()};
  try{const client=google.accounts.oauth2.initTokenClient({client_id:id,scope:'https://www.googleapis.com/auth/drive.file',
- callback:r=>{if(r.error||!r.access_token){token='';expires=0;status('لم يتم منح صلاحية Drive.')}else{token=r.access_token;expires=Date.now()+Number(r.expires_in||3600)*1000-30000;status('تم الاتصال بـ Google Drive؛ اختر الملفات.')}finish()},
+ callback:r=>{if(r.error||!r.access_token||!String(r.scope||'').split(/\s+/).includes('https://www.googleapis.com/auth/drive.file')){token='';expires=0;status('لم يتم منح صلاحية Drive.')}else{token=r.access_token;expires=Date.now()+Number(r.expires_in||3600)*1000-30000;status('تم الاتصال بـ Google Drive؛ اختر الملفات.')}finish()},
  error_callback:()=>{status('أُلغيت أو تعذرت نافذة التفويض.');finish()}});
- client.requestAccessToken({prompt:'consent'});}catch(e){status(e.message);finish()}
+ client.requestAccessToken({prompt:''});}catch(e){status(e.message);finish()}
 };
 el('qrDisconnect').onclick=()=>{if(uploading||connecting)return;const old=token;token='';expires=0;if(old&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(old,()=>{});status('تم قطع الاتصال محليًا.');controls()};
 async function request(url,method='GET',body,headers={}){
@@ -58,7 +58,7 @@ async function request(url,method='GET',body,headers={}){
  const u=new URL(url);
  if(u.protocol!=='https:'||!['www.googleapis.com','content.googleapis.com'].includes(u.hostname))throw Error('عنوان Drive غير متوقع.');
  const r=await fetch(u.href,{method,headers:{Authorization:'Bearer '+token,...headers},body,cache:'no-store',redirect:'error'});
- if(!r.ok)throw Error('Google Drive: HTTP '+r.status);
+ if(r.status===401){token='';expires=0;throw Error('انتهت صلاحية التفويض؛ أعد الاتصال.')}if(!r.ok)throw Error('Google Drive: HTTP '+r.status);
  return r;
 }
 const api='https://www.googleapis.com/drive/v3/files';
