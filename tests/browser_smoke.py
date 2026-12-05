@@ -13,10 +13,12 @@ with sync_playwright() as p:
     page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=10000) if page.evaluate("!!navigator.serviceWorker.controller") else page.evaluate("navigator.serviceWorker.ready")
     page.reload()
     page.wait_for_function("navigator.serviceWorker.controller !== null",timeout=15000)
+    assert page.locator('#checkUpdate').is_enabled()
     images=page.evaluate("""()=>Array.from({length:21},(_,i)=>{const c=document.createElement('canvas');c.width=i===20?950:740;c.height=1600;const g=c.getContext('2d');g.fillStyle='#186b63';g.fillRect(0,0,c.width,c.height);g.fillStyle='white';g.fillRect(50,200,c.width-100,900);g.fillStyle='black';g.font='24px Arial';g.fillText('Worksheet '+i,90,260);return c.toDataURL('image/png').split(',')[1]})""")
     files=[dict(name=f'page-{i}.png',mimeType='image/png',buffer=base64.b64decode(s)) for i,s in enumerate(images+images[:1]*3)]
     page.locator('#files').set_input_files(files)
     page.wait_for_function("!busy && items.length===24 && document.querySelector('#stats').textContent.includes('نسخ مطابقة: 3')",timeout=60000)
+    assert page.locator('#checkUpdate').is_disabled()
     page.locator('#removeDuplicates').click()
     page.wait_for_function('items.length===21')
     # Verify actual recovery algorithm and integration without real customer data.
@@ -66,6 +68,7 @@ with sync_playwright() as p:
     assert page.locator('#original').evaluate('(c)=>c.width===320 && c.height===240')
     assert page.locator('#files').evaluate('(e)=>e.files.length===0')
     assert page.evaluate("!Object.keys(localStorage).some(k=>k!=='zwaya-print-crop-v1')")
+    assert page.locator('#checkUpdate').is_enabled()
     context.set_offline(True)
     page.reload()
     page.wait_for_selector('#applyCrop')
