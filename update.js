@@ -3,7 +3,7 @@
  const header=document.querySelector('header'), b=document.createElement('button');
  b.id='checkUpdate'; b.textContent='فحص التحديث'; b.title='يعمل بعد إنهاء الطلب الحالي';header.append(b);
  let reg=null,checking=false,reloadRequested=false;
- function safe(){return !busy&&items.length===0}
+ function safe(){return !busy&&items.length===0&&!window.ZwayaCustomerQR?.hasPending()}
  function show(){b.disabled=checking||!safe();b.textContent=checking?'جارٍ الفحص…':reg?.waiting?'تثبيت التحديث':'فحص التحديث'}
  const old=refresh;refresh=function(){old();show()};
  if(!('serviceWorker' in navigator)||!isSecureContext){b.hidden=true;return}
