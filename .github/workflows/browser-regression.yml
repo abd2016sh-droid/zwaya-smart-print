@@ -1,7 +1,7 @@
 name: Browser regression
 on:
   push:
-    branches: [batch-v02, recovery-v03, perspective-v031]
+    branches: [batch-v02, recovery-v03, perspective-v031, pwa-update-v0311]
   workflow_dispatch:
 permissions:
   contents: read
