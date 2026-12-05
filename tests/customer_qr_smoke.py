@@ -24,6 +24,7 @@ with sync_playwright() as p:
     page.reload()
     page.wait_for_function("navigator.serviceWorker.controller !== null", timeout=15000)
     assert page.title() == 'Zwaya'
+    assert page.locator('#qrClient').input_value() == '285848807826-a7qov2favs33c925b20g3nr40hoe4n75.apps.googleusercontent.com'
     page.locator('#customerQR > summary').click()
     page.locator('#qrLink').fill('http://example.com')
     page.locator('#qrGenerate').click()

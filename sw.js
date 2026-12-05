@@ -1,4 +1,4 @@
-const CACHE='zwaya-print-v4.0';
+const CACHE='zwaya-print-v4.0-oauth1';
 const FILES=['./','./index.html','./batch.js','./recovery.js','./perspective.js','./update.js','./vendor/qrcode.js','./customer-qr.js','./manifest.webmanifest','./icon-192.png','./icon-512.png'];
 const urls=new Set(FILES.map(f=>new URL(f,self.registration.scope).href));
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(new URL(f,self.registration.scope),{cache:'reload'}))))));
