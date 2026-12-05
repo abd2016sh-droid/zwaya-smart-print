@@ -19,6 +19,13 @@ with sync_playwright() as p:
     page.wait_for_function("!busy && items.length===24 && document.querySelector('#stats').textContent.includes('نسخ مطابقة: 3')",timeout=60000)
     page.locator('#removeDuplicates').click()
     page.wait_for_function('items.length===21')
+    # Verify actual recovery algorithm and integration without real customer data.
+    assert page.evaluate("""()=>{const w=180,h=120,a=new Uint8ClampedArray(w*h*4);for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=(y*w+x)*4,s=x<90?.5:1;a[p]=230*s;a[p+1]=220*s;a[p+2]=210*s;a[p+3]=255;if(y===40&&x>20&&x<70){a[p]=180*s;a[p+1]=55*s;a[p+2]=60*s}}ZwayaRecovery.correct(a,w,h,'ink');const p=(40*w+35)*4,q=(65*w+35)*4,r=(65*w+145)*4;return a[q]>225&&Math.abs(a[q]-a[r])<20&&a[p]-a[p+1]>60&&a[p+3]===255}""")
+    page.locator('#enhance').select_option('clean')
+    page.wait_for_function('!busy')
+    assert page.evaluate("typeof ZwayaRecovery.correct==='function' && items.length===21")
+    page.locator('#enhance').select_option('none')
+    page.wait_for_function('!busy')
     page.locator('#approve').click()
     page.locator('#saveCrop').click()
     assert page.evaluate("!!localStorage.getItem('zwaya-print-crop-v1')")
