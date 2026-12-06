@@ -1,4 +1,4 @@
-# Zwaya — v0.4.1
+# Zwaya — v0.4.3
 
 Existing Zwaya Smart Print Studio PWA, same repository and URL. Image processing and printing remain local. New local QR generation uses vendored qrcode-generator js1.4.4 (MIT). No QR data is sent to a third-party QR service.
 
@@ -16,3 +16,6 @@ v0.4.2: opt-in smart page fill reduces the default 5 mm margin to 2 mm, trims on
 
 
 v0.4.2.1: third opt-in mode conservatively removes dark uniform bands (max 5.5% of shorter dimension, capped at 96 pixels), requiring a bright inner separation and rejecting uncertain/complete uniform frames and masked pages. Runs on raw crop after perspective and before enhancements; exact-white trim follows. Preview uses reduced-resolution source so its trim may vary slightly from full PDF. Real printed frames indistinguishable from scan borders may still be affected: review and switch to fit if needed. Moved preview after editing controls; scroll manual perspective selection into view. Synthetic batch tests include 21-image ZIP and timing, not direct physical printer or peak memory profiling.
+
+
+v0.4.3: PDF pages can be imported for direct processing and printing. PDFs (chosen, dropped, or inside a ZIP) are rendered on the device by vendored pdf.js 4.10.38 legacy build (Apache-2.0, `vendor/pdfjs/`), loaded only when a PDF is selected and cached for offline use. Each page becomes one sheet at 200 DPI with one uniform scale (capped at 3508 px per side and 16 MP), white background, JPEG quality 0.95, named `<file>-pNN.jpg`; the existing crop, enhancement, smart fill and print engines then apply. Limits: 200 pages per order, 256 MiB per PDF. Password-protected and broken PDFs are reported and skipped; no upload, no text recognition. Fonts not embedded in the PDF use the browser's fallback fonts. Browser regression now runs on every branch and pull request and includes `pdf_import_smoke`.

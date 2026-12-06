@@ -3,7 +3,7 @@
 const MAX_ARCHIVE=256*1024*1024, MAX_TOTAL=256*1024*1024, MAX_FILE=40*1024*1024, MAX_ENTRIES=2000, MAX_FILES=200;
 const types={jpg:'image/jpeg',jpeg:'image/jpeg',png:'image/png',webp:'image/webp',gif:'image/gif',bmp:'image/bmp',avif:'image/avif',tif:'image/tiff',tiff:'image/tiff',heic:'image/heic',heif:'image/heif',pdf:'application/pdf',doc:'application/msword',docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',xls:'application/vnd.ms-excel',xlsx:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',ppt:'application/vnd.ms-powerpoint',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'};
 const ext=s=>s.split('.').pop().toLowerCase(), isZip=f=>/\.zip$/i.test(f.name)||['application/zip','application/x-zip-compressed'].includes(f.type);
-const accepted=(name,mode)=>Object.hasOwn(types,ext(name))&&(mode==='drive'||types[ext(name)].startsWith('image/'));
+const accepted=(name,mode)=>Object.hasOwn(types,ext(name))&&(mode==='drive'||types[ext(name)].startsWith('image/')||(mode==='print'&&ext(name)==='pdf'));
 const table=Uint32Array.from({length:256},(_,i)=>{for(let j=0;j<8;j++)i=i&1?0xedb88320^(i>>>1):i>>>1;return i>>>0});
 function crc(bytes){let c=0xffffffff;for(const b of bytes)c=table[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
 function invalid(){throw Error('ملف ZIP تالف أو غير مدعوم.')}
