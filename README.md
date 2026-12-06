@@ -10,3 +10,9 @@ Browser regression workflow now includes this branch. Customer QR smoke test dec
 
 
 v0.4.1.1 startup recovery: versioned script URLs and consistent cached app shell for root query-string navigation. Recovery page recover.html is an online-only escape route from older installed cache states; finish open orders and close other app windows before using. It clears Zwaya app caches and its service worker registration, not Drive or local preferences. Actual reported device failure has not been reproduced; browser regression is required before release.
+
+
+v0.4.2: opt-in smart page fill reduces the default 5 mm margin to 2 mm, trims only completely white outer bands with padding and a 15% cap per edge, and always uses one uniform scale. No content stretching or automatic nonwhite cropping. Page preview is approximate because it uses the reduced-resolution processed preview; final PDF uses full-resolution pixels. Large canvases over 24 MP skip white trimming. Printer margins may require adjustment.
+
+
+v0.4.2.1: third opt-in mode conservatively removes dark uniform bands (max 5.5% of shorter dimension, capped at 96 pixels), requiring a bright inner separation and rejecting uncertain/complete uniform frames and masked pages. Runs on raw crop after perspective and before enhancements; exact-white trim follows. Preview uses reduced-resolution source so its trim may vary slightly from full PDF. Real printed frames indistinguishable from scan borders may still be affected: review and switch to fit if needed. Moved preview after editing controls; scroll manual perspective selection into view. Synthetic batch tests include 21-image ZIP and timing, not direct physical printer or peak memory profiling.
