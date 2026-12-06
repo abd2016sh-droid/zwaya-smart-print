@@ -1,7 +1,7 @@
 name: Browser regression
 on:
   push:
-    branches: [batch-v02, recovery-v03, perspective-v031, pwa-update-v0311, customer-services-v0.4.0]
+    branches: [batch-v02, recovery-v03, perspective-v031, pwa-update-v0311, customer-services-v0.4.0, zip-orders-v041]
   workflow_dispatch:
 permissions:
   contents: read
@@ -21,3 +21,4 @@ jobs:
           for i in $(seq 1 30); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
           python3 tests/browser_smoke.py
           python3 tests/customer_qr_smoke.py
+          python3 tests/zip_orders_smoke.py
