@@ -45,7 +45,7 @@ with sync_playwright() as p:
     page.evaluate('navigator.serviceWorker.ready')
     page.reload()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert page.evaluate("caches.open('zwaya-print-v4.3.0').then(c=>c.keys()).then(k=>['pdf.min.mjs?v=0430','pdf.worker.min.mjs?v=0430','pdf-import.js?v=0430'].every(f=>k.some(r=>r.url.endsWith(f))))")
+    assert page.evaluate("caches.open('zwaya-print-v4.4.0').then(c=>c.keys()).then(k=>['pdf.min.mjs?v=0440','pdf.worker.min.mjs?v=0440','pdf-import.js?v=0440'].every(f=>k.some(r=>r.url.endsWith(f))))")
     # Library is lazy: not loaded before a PDF is chosen.
     assert not page.evaluate("performance.getEntriesByType('resource').some(e=>e.name.includes('pdf.min.mjs'))")
 

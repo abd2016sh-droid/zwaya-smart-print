@@ -2,7 +2,7 @@
 // Local PDF page import: each page is rendered on-device by the vendored pdf.js (Apache-2.0)
 // and handed to the existing image pipeline as one sheet. Nothing is uploaded.
 (()=>{
- const VERSION='0430', LIB='vendor/pdfjs/pdf.min.mjs?v='+VERSION, WORKER='vendor/pdfjs/pdf.worker.min.mjs?v='+VERSION;
+ const VERSION='0440', LIB='vendor/pdfjs/pdf.min.mjs?v='+VERSION, WORKER='vendor/pdfjs/pdf.worker.min.mjs?v='+VERSION;
  const MAX_PDF=256*1024*1024, MAX_PAGES=200, DPI=200, MAX_SIDE=3508, MAX_PIXELS=16e6, QUALITY=.95;
  const isPdf=f=>f&&(f.type==='application/pdf'||/\.pdf$/i.test(f.name||''));
  let lib=null;

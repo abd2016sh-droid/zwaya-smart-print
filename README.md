@@ -1,4 +1,4 @@
-# Zwaya — v0.4.3
+# Zwaya — v0.4.4
 
 Existing Zwaya Smart Print Studio PWA, same repository and URL. Image processing and printing remain local. New local QR generation uses vendored qrcode-generator js1.4.4 (MIT). No QR data is sent to a third-party QR service.
 
@@ -19,3 +19,6 @@ v0.4.2.1: third opt-in mode conservatively removes dark uniform bands (max 5.5% 
 
 
 v0.4.3: PDF pages can be imported for direct processing and printing. PDFs (chosen, dropped, or inside a ZIP) are rendered on the device by vendored pdf.js 4.10.38 legacy build (Apache-2.0, `vendor/pdfjs/`), loaded only when a PDF is selected and cached for offline use. Each page becomes one sheet at 200 DPI with one uniform scale (capped at 3508 px per side and 16 MP), white background, JPEG quality 0.95, named `<file>-pNN.jpg`; the existing crop, enhancement, smart fill and print engines then apply. Limits: 200 pages per order, 256 MiB per PDF. Password-protected and broken PDFs are reported and skipped; no upload, no text recognition. Fonts not embedded in the PDF use the browser's fallback fonts. Browser regression now runs on every branch and pull request and includes `pdf_import_smoke`.
+
+
+v0.4.4: adaptive paper detection for phone photos, used when the original white-paper detector finds nothing. Paper brightness is judged relative to each photo (Otsu), strokes are closed and small bright specks removed, and the sheet outline is the convex hull of the largest bright region, which bridges hand shadows inside the sheet. To protect ordinary photos, the region must show writing-like edge density (3–35%); skies, walls and plain pages are left untouched. At import and "auto crop all", the area outside the outline (keyboard, desk) is painted white and the crop is set to the outline's bounds; sheet pixels are not moved or resampled. "Suggest paper edges" now proposes perspective corners (sides fitted as straight lines through the outline) only when the whole sheet is inside the photo; when the sheet runs past the frame its four corners are unknown, so no automatic perspective is applied, to avoid distorting content. Rotate and restore-original drop the outline. Validated on two real customer phone photos (grey paper, keyboard background, hand shadow; not committed) and on synthetic tests in `paper_detect_smoke` (corner error about 5 px at 1280 px). Known limits: bright objects touching the sheet (for example a white book underneath) can stay inside the outline; with the clean/ink modes a faint outline of a strong shadow can remain.
