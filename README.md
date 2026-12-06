@@ -7,3 +7,6 @@ Google Drive upload is opt-in and requires configuring a Google Cloud web OAuth 
 v0.4.1 adds local ZIP extraction to print and Drive order selection (stored/deflate, no encrypted or ZIP64 archives). ZIP imports are bounded to 200 supported files and 256 MiB total per order, with 40 MiB per extracted file. Nested folder names are flattened; unsupported entries are skipped. No extraction to disk. New customer order button clears print and QR state while retaining preferences and in-memory Drive authorization. Software update remains a separate button. Live Drive and installed-PWA acceptance are separate from CI.
 
 Browser regression workflow now includes this branch. Customer QR smoke test decodes the actual QR and exercises mocked Drive calls, private default, sharing, partial failure and offline use. Real Google OAuth/Drive remains a separate acceptance test.
+
+
+v0.4.1.1 startup recovery: versioned script URLs and consistent cached app shell for root query-string navigation. Recovery page recover.html is an online-only escape route from older installed cache states; finish open orders and close other app windows before using. It clears Zwaya app caches and its service worker registration, not Drive or local preferences. Actual reported device failure has not been reproduced; browser regression is required before release.

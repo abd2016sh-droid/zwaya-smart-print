@@ -8,8 +8,8 @@
  const old=refresh;refresh=function(){old();show()};
  if(!('serviceWorker' in navigator)||!isSecureContext){b.hidden=true;return}
  function watch(worker){if(!worker)return;worker.addEventListener('statechange',()=>{show();if(worker.state==='installed'&&reg?.waiting)msg('يتوفر تحديث جديد؛ ثبّته بعد إنهاء الطلب.')})}
- navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadRequested&&safe()){location.reload()}else if(reloadRequested){reloadRequested=false;msg('التحديث جاهز؛ أغلق الطلب ثم أعد فتح التطبيق.')}});
- b.onclick=async()=>{if(!safe()||checking)return;checking=true;show();try{if(!reg)reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();if(reg.waiting&&safe()){reloadRequested=true;reg.waiting.postMessage({type:'SKIP_WAITING'});msg('جارٍ تفعيل التحديث…')}else if(reg.installing){watch(reg.installing);msg('جارٍ تنزيل التحديث؛ اضغط تثبيت التحديث عند توفره.')}else{msg('لا يوجد تحديث منتظر. إذا بقي رقم الإصدار قديمًا، أعد فتح التطبيق متصلًا بالإنترنت.')}}catch{msg('تعذر فحص التحديث؛ تحقق من اتصال الإنترنت.')}finally{checking=false;show()}};
+ navigator.serviceWorker.addEventListener('controllerchange',()=>{if(reloadRequested&&safe()){location.reload()}else if(reloadRequested){reloadRequested=false;msg('التحديث جاهز؛ أنهِ الطلب ثم اضغط فحص التحديث.')}});
+ b.onclick=async()=>{if(!safe()||checking)return;checking=true;show();try{if(!reg)reg=await navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'});await reg.update();if(reg.waiting&&safe()){reloadRequested=true;reg.waiting.postMessage({type:'SKIP_WAITING'});msg('جارٍ تفعيل التحديث…')}else if(reg.installing){watch(reg.installing);msg('جارٍ تنزيل التحديث؛ اضغط تثبيت التحديث عند توفره.')}else{msg('لا يوجد تحديث منتظر. إذا بقي الإصدار قديمًا، استخدم رابط حل مشكلة فتح التطبيق بعد تفريغ الطلب.')}}catch{msg('تعذر فحص التحديث؛ تحقق من اتصال الإنترنت.')}finally{checking=false;show()}};
  navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(r=>{reg=r;show();watch(r.installing);r.addEventListener('updatefound',()=>watch(r.installing));return r.update()}).catch(()=>{});
  show();
 })();

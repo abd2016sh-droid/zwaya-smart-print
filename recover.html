@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>استعادة Zwaya</title>
+<style>body{font-family:Arial,sans-serif;background:#f3f5f7;color:#173d45;margin:0;padding:24px}main{max-width:600px;margin:40px auto;background:white;border:1px solid #d5dfe1;border-radius:16px;padding:24px;line-height:1.7}button,a{display:inline-block;margin:8px 0;padding:12px 18px;font:inherit}button{background:#133d45;color:white;border:0;border-radius:8px;cursor:pointer}button:disabled{opacity:.6}</style></head><body><main><h1>استعادة تشغيل Zwaya</h1><p>استخدم هذا الإجراء فقط بعد إنهاء طلبات الزبائن وإغلاق نوافذ Zwaya الأخرى. سيحذف نسخة البرنامج المؤقتة من المتصفح ويعيد تحميل الإصدار المنشور. لا يحذف ملفات جهازك أو ملفات Google Drive أو إعدادات قالب القص.</p><button id="repair">إصلاح وفتح Zwaya</button><p id="status" role="status"></p><a href="./">العودة للتطبيق</a></main>
+<script>
+'use strict';
+const b=document.getElementById('repair'),s=document.getElementById('status');
+b.onclick=async()=>{
+ if(!confirm('هل أنهيت الطلبات المفتوحة في Zwaya؟ ستتم إعادة تحميل البرنامج.'))return;
+ b.disabled=true;s.textContent='جارٍ التحقق من توفر الإصدار المنشور…';
+ try{
+  const probe=await fetch('./index.html?repair='+Date.now(),{cache:'no-store'});
+  if(!probe.ok||!(await probe.text()).includes('نسخة 0.4.1.1'))throw Error('الإصدار الجديد غير متاح بعد؛ تحقق من الاتصال.');
+  const scope=new URL('./',location.href).href;
+  if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)if(r.scope===scope)await r.unregister()}
+  if('caches' in window){for(const k of await caches.keys())if(k.startsWith('zwaya-print-'))await caches.delete(k)}
+  s.textContent='تم إصلاح ملفات التطبيق المؤقتة.';
+  location.replace('./?repair='+Date.now());
+ }catch(e){s.textContent='تعذر الإصلاح: '+e.message;b.disabled=false}
+};
+</script></body></html>
