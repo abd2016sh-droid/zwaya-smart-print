@@ -1,7 +1,7 @@
 'use strict';
-const CACHE='zwaya-print-v4.1.1', VERSION='0411';
+const CACHE='zwaya-print-v4.2', VERSION='042';
 const SCOPE=new URL(self.registration.scope);
-const ASSETS=['batch.js','recovery.js','perspective.js','update.js','vendor/qrcode.js','customer-qr.js','zip.js','zip-print.js','order.js','manifest.webmanifest'].map(s=>s+'?v='+VERSION);
+const ASSETS=['batch.js','recovery.js','perspective.js','update.js','vendor/qrcode.js','customer-qr.js','zip.js','zip-print.js','order.js','page-fill.js','manifest.webmanifest'].map(s=>s+'?v='+VERSION);
 const FILES=['index.html',...ASSETS,'icon-192.png','icon-512.png'];
 const page=new URL('index.html',SCOPE).href;
 const known=new Set(FILES.map(f=>new URL(f,SCOPE).href));
