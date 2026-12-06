@@ -9,7 +9,7 @@ b.onclick=async()=>{
  b.disabled=true;s.textContent='جارٍ التحقق من توفر الإصدار المنشور…';
  try{
   const probe=await fetch('./index.html?repair='+Date.now(),{cache:'no-store'});
-  if(!probe.ok||!(await probe.text()).includes('نسخة 0.4.2'))throw Error('الإصدار الجديد غير متاح بعد؛ تحقق من الاتصال.');
+  if(!probe.ok||!(await probe.text()).includes('نسخة 0.4.2.1'))throw Error('الإصدار الجديد غير متاح بعد؛ تحقق من الاتصال.');
   const scope=new URL('./',location.href).href;
   if('serviceWorker' in navigator){const regs=await navigator.serviceWorker.getRegistrations();for(const r of regs)if(r.scope===scope)await r.unregister()}
   if('caches' in window){for(const k of await caches.keys())if(k.startsWith('zwaya-print-'))await caches.delete(k)}
