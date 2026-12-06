@@ -1,7 +1,8 @@
 from playwright.sync_api import sync_playwright
 from io import BytesIO
 from PIL import Image
-import zipfile
+import zipfile, re
+from pathlib import Path
 
 def archive(files, compression=zipfile.ZIP_DEFLATED):
     out=BytesIO()
@@ -24,7 +25,8 @@ with sync_playwright() as p:
     page.evaluate('navigator.serviceWorker.ready')
     page.reload()
     page.wait_for_function('navigator.serviceWorker.controller !== null')
-    assert '0.4.1' in page.locator('header').inner_text()
+    version=re.search(r'نسخة (\d+(?:\.\d+)+)',Path('index.html').read_text(encoding='utf-8')).group(1)
+    assert 'نسخة '+version in page.locator('header').inner_text()
     page.locator('#files').set_input_files(bundle)
     page.wait_for_function('!busy && items.length===2')
     assert page.evaluate("items[0].file.name==='ورقة.png'")

@@ -19,8 +19,9 @@ jobs:
         run: |
           python3 -m http.server 8765 --bind 127.0.0.1 > /tmp/zwaya-http.log 2>&1 &
           for i in $(seq 1 30); do curl -fsS http://localhost:8765/ >/dev/null && break; sleep 1; done
-          python3 tests/browser_smoke.py
-          python3 tests/customer_qr_smoke.py
-          python3 tests/zip_orders_smoke.py
-          python3 tests/startup_smoke.py
-          python3 tests/page_fill_smoke.py
+          failed=0
+          for test in browser_smoke customer_qr_smoke zip_orders_smoke startup_smoke page_fill_smoke; do
+            echo "Running ${test}"
+            python3 "tests/${test}.py" || failed=1
+          done
+          exit "$failed"

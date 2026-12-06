@@ -63,7 +63,16 @@ with sync_playwright() as p:
     start=time.monotonic()
     page.locator('#files').set_input_files(dict(name='21.zip',mimeType='application/zip',buffer=archive.getvalue()))
     page.wait_for_function('!busy && items.length===21 && src!==null',timeout=60000)
+    page.locator('#reset').click()
+    page.wait_for_function('src!==null')
     page.locator('#pageFill').select_option('edges')
+    assert page.evaluate("""()=>{
+        const c=processed(src,selected,0);
+        const result=c.width===492&&c.height===700;
+        c.width=c.height=1;
+        return result;
+    }"""), 'Expected the exact 8-pixel external band to be removed from full crop'
+    assert page.locator('#pagePreview').is_visible()
     page.locator('#orientation').select_option('portrait')
     with page.expect_download(timeout=60000) as dl:page.locator('#pdf').click()
     data=Path(dl.value.path()).read_bytes()
