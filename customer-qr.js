@@ -1,23 +1,23 @@
 'use strict';
 (()=>{
 const el=id=>document.getElementById(id), status=msg=>{el('qrStatus').textContent=msg};
-let token='', expires=0, uploading=false, connecting=false, ready=false, rendered='', gisPromise;
-const files=()=>Array.from(el('qrFiles').files||[]);
+let token='', expires=0, uploading=false, connecting=false, ready=false, rendered='', gisPromise, preparing=false, selectedFiles=[];
+const files=()=>selectedFiles.slice();
 function authorized(){return !!token&&Date.now()<expires}
 function controls(){
- el('qrUpload').disabled=uploading||connecting||!authorized()||!files().length;
- el('qrConnect').disabled=uploading||connecting;
- el('qrDisconnect').disabled=uploading||connecting||!token;
- for(const id of ['qrClear','qrFiles','qrCustomer','qrParent','qrShare','qrClient','qrLink','qrGenerate','qrSave','qrPrint']) el(id).disabled=uploading||connecting||(['qrSave','qrPrint'].includes(id)&&!ready);
+ el('qrUpload').disabled=uploading||connecting||preparing||!authorized()||!files().length;
+ el('qrConnect').disabled=uploading||connecting||preparing;
+ el('qrDisconnect').disabled=uploading||connecting||preparing||!token;
+ for(const id of ['qrClear','qrFiles','qrCustomer','qrParent','qrShare','qrClient','qrLink','qrGenerate','qrSave','qrPrint']) el(id).disabled=uploading||connecting||preparing||(['qrSave','qrPrint'].includes(id)&&!ready);
  if(typeof refresh==='function')refresh();
 }
-window.ZwayaCustomerQR={hasPending:()=>uploading||connecting||!!files().length||ready||!!el('qrResults').childElementCount};
+window.ZwayaCustomerQR={clear,isBusy:()=>uploading||connecting||preparing,hasPending:()=>uploading||connecting||preparing||!!files().length||ready||!!el('qrResults').childElementCount};
 function resetQR(){
  ready=false;rendered='';const c=el('qrCanvas');c.width=c.height=1;el('qrOutput').hidden=true;
 }
 function clear(){
- if(uploading||connecting)return;
- resetQR();el('qrFiles').value='';el('qrCustomer').value='';el('qrLink').value='';el('qrShare').checked=false;el('qrResults').replaceChildren();status('تم تفريغ بيانات الطلب من الواجهة؛ لا تُحذف ملفات Drive.');controls();
+ if(uploading||connecting||preparing)return;
+ resetQR();selectedFiles=[];el('qrFileCount').textContent='';el('qrFiles').value='';el('qrCustomer').value='';el('qrLink').value='';el('qrShare').checked=false;el('qrResults').replaceChildren();status('تم تفريغ بيانات الطلب من الواجهة؛ لا تُحذف ملفات Drive.');controls();
 }
 function generate(value){
  const url=new URL(value.trim());
@@ -32,7 +32,17 @@ el('qrLink').oninput=()=>{resetQR();controls()};
 el('qrSave').onclick=()=>{if(!ready||uploading)return;const a=document.createElement('a');a.href=el('qrCanvas').toDataURL('image/png');a.download='Zwaya_QR.png';a.click()};
 el('qrPrint').onclick=()=>{if(!ready||uploading)return;const w=window.open('','_blank');if(!w){status('اسمح بالنوافذ المنبثقة للطباعة.');return}const d=w.document;d.title='Zwaya QR';const img=d.createElement('img');img.style.width='50mm';img.onload=()=>{w.focus();w.addEventListener('afterprint',()=>w.close(),{once:true});w.print()};img.onerror=()=>{w.close();status('تعذر تجهيز الرمز للطباعة. أعد المحاولة.')};d.body.append(img);img.src=el('qrCanvas').toDataURL('image/png');clear()};
 el('qrClear').onclick=clear;
-el('qrFiles').onchange=controls;
+el('qrFiles').onchange=async()=>{
+ if(uploading||connecting||preparing)return;
+ const incoming=Array.from(el('qrFiles').files||[]);
+ selectedFiles=[];preparing=true;controls();status('تجهيز ملفات الطلب…');
+ try{
+ const r=await ZwayaZip.expand(incoming,'drive');selectedFiles=r.files;
+ el('qrFileCount').textContent=selectedFiles.length+' ملف جاهز للرفع';
+ status([r.ignored?'تم تجاوز '+r.ignored+' ملف غير مدعوم':'',...r.errors].filter(Boolean).join(' — ')||'الملفات جاهزة للرفع بعد موافقتك.');
+ }catch(e){status('تعذر تجهيز الملفات: '+e.message)}
+ finally{preparing=false;controls()}
+};
 function loadGIS(){
  if(window.google?.accounts?.oauth2)return Promise.resolve();
  if(!gisPromise)gisPromise=new Promise((resolve,reject)=>{
@@ -41,7 +51,7 @@ function loadGIS(){
  });return gisPromise;
 }
 el('qrConnect').onclick=async()=>{
- if(uploading||connecting)return;
+ if(uploading||connecting||preparing)return;
  const id=el('qrClient').value.trim();if(!/^[A-Za-z0-9_-]+\.apps\.googleusercontent\.com$/.test(id)){status('أدخل OAuth Client ID صحيحًا.');return}
  // Load the SDK first; request the popup on a second user gesture if needed.
  if(!window.google?.accounts?.oauth2){connecting=true;controls();try{await loadGIS();status('خدمة Google جاهزة. اضغط اتصال مرة أخرى لفتح نافذة التفويض.')}catch(e){status(e.message)}finally{connecting=false;controls()}return}
@@ -52,7 +62,7 @@ el('qrConnect').onclick=async()=>{
  error_callback:()=>{status('أُلغيت أو تعذرت نافذة التفويض.');finish()}});
  client.requestAccessToken({prompt:''});}catch(e){status(e.message);finish()}
 };
-el('qrDisconnect').onclick=()=>{if(uploading||connecting)return;const old=token;token='';expires=0;if(old&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(old,()=>{});status('تم قطع الاتصال محليًا.');controls()};
+el('qrDisconnect').onclick=()=>{if(uploading||connecting||preparing)return;const old=token;token='';expires=0;if(old&&window.google?.accounts?.oauth2)google.accounts.oauth2.revoke(old,()=>{});status('تم قطع الاتصال محليًا.');controls()};
 async function request(url,method='GET',body,headers={}){
  if(!authorized())throw Error('انتهت صلاحية التفويض؛ أعد الاتصال.');
  const u=new URL(url);
@@ -80,7 +90,7 @@ function addLink(label,url,withQR=true){
  el('qrResults').append(row);
 }
 el('qrUpload').onclick=async()=>{
- const batch=files();if(uploading||connecting||!authorized()||!batch.length)return;
+ const batch=files();if(uploading||connecting||preparing||!authorized()||!batch.length)return;
  const share=el('qrShare').checked,parent=el('qrParent').value.trim(),customer=el('qrCustomer').value.trim();
  if(parent&&!/^[A-Za-z0-9_-]+$/.test(parent)){status('معرّف المجلد الأب غير صالح.');return}
  if(!confirm('رفع '+batch.length+' ملف إلى Google Drive؟'+(share?' سيتم جعل مجلد الطلب متاحًا لكل من لديه الرابط.':' سيبقى المجلد خاصًا ما لم يرث صلاحيات من المجلد الأب.')))return;
@@ -92,7 +102,7 @@ el('qrUpload').onclick=async()=>{
  const folderUrl='https://drive.google.com/drive/folders/'+encodeURIComponent(folder.id);addLink('مجلد الطلب',folderUrl);
  for(const f of batch){status('رفع '+(count+1)+' من '+batch.length+'…');const result=await uploadFile(f,folder.id);count++;addLink(result.name||f.name,'https://drive.google.com/open?id='+encodeURIComponent(result.id))}
  if(share)await json(api+'/'+encodeURIComponent(folder.id)+'/permissions','POST',{type:'anyone',role:'reader'});
- generate(folderUrl);el('qrFiles').value='';el('qrCustomer').value='';el('qrShare').checked=false;
+ generate(folderUrl);selectedFiles=[];el('qrFileCount').textContent='';el('qrFiles').value='';el('qrCustomer').value='';el('qrShare').checked=false;
  status('تم رفع '+count+' ملف وإنشاء QR للمجلد. '+(share?'تم تفعيل المشاركة بالرابط.':'تحقق من صلاحية وصول الزبون قبل تسليمه الرمز.'));
  }catch(e){status('تعذر إكمال الطلب: '+e.message+' — تم رفع '+count+' من '+batch.length+'. '+(folder?'راجع المجلد الجزئي الظاهر أعلاه قبل إعادة المحاولة.':''));}
  finally{uploading=false;controls()}
